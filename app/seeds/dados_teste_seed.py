@@ -104,7 +104,17 @@ def popular_banco():
                 av.ravlt = RAVLT(quantidade_a1=a1, quantidade_a2=a2, quantidade_a3=a3, quantidade_a4=a4, quantidade_a5=a5, quantidade_lista_b=d['b'], quantidade_a6=d['a6'], quantidade_a7=d['a7'], reconhecimento=d['reconhecimento'])
                 av.tmt = TMT(tempo_a=d['tempo_a'], tempo_b=d['tempo_b'], erros_a=d['erros_a'], erros_b=d['erros_b'])
                 i1,i2,i3,i4 = d['intervalos']
-                av.fluencia_verbal = FluenciaVerbal(total_palavras=d['validas']+d['repeticoes'], respostas_validas=d['validas'], repeticoes=d['repeticoes'], palavras_0_15=i1, palavras_16_30=i2, palavras_31_45=i3, palavras_46_60=i4)
+                av.fluencia_verbal = FluenciaVerbal(
+                    tipo="Semântica",
+                    categoria="Animais",
+                    total_palavras=d["validas"] + d["repeticoes"],
+                    respostas_validas=d["validas"],
+                    repeticoes=d["repeticoes"],
+                    palavras_0_15=i1,
+                    palavras_16_30=i2,
+                    palavras_31_45=i3,
+                    palavras_46_60=i4
+                )
                 db.session.add(av)
             db.session.commit()
         except Exception:

@@ -2,7 +2,8 @@
 import pandas as pd
 import numpy as np
 
-from scipy.stats import pearsonr, spearmanr
+from scipy.stats import pearsonr, spearmanr, bootstrap
+
 from sqlalchemy.orm import joinedload
 
 from app import db
@@ -158,6 +159,14 @@ class AnaliseService:
                 ),
 
                 # Fluência Verbal
+                "fluencia_tipo": (
+                    fluencia.tipo
+                    if fluencia else None
+                ),
+                "fluencia_categoria": (
+                    fluencia.categoria
+                    if fluencia else None
+                ),
                 "fluencia_total": (
                     fluencia.total_palavras
                     if fluencia else None
@@ -220,6 +229,8 @@ class AnaliseService:
             "tmt_erros_b",
 
             # Fluência Verbal
+            "fluencia_tipo",
+            "fluencia_categoria",
             "fluencia_total",
             "fluencia_validas",
             "fluencia_repeticoes",
@@ -411,6 +422,38 @@ class AnaliseService:
 
         coeficiente = float(resultado.statistic)
         valor_p = float(resultado.pvalue)
+        
+        ic_inferior = None
+        ic_superior = None
+
+        if metodo == "pearson" and n > 3:
+
+            ic = resultado.confidence_interval(
+                confidence_level=0.95
+            )
+
+            ic_inferior = float(ic.low)
+            ic_superior = float(ic.high)
+
+        elif metodo == "spearman" and n > 3:
+
+            def estatistica(a, b):
+                return spearmanr(a, b).statistic
+
+            ic = bootstrap(
+                (x.to_numpy(), y.to_numpy()),
+                estatistica,
+                paired=True,
+                vectorized=False,
+                confidence_level=0.95,
+                n_resamples=10000,
+                method="percentile",
+                random_state=np.random.default_rng(42)
+            ).confidence_interval
+
+            if np.isfinite(ic.low) and np.isfinite(ic.high):
+                ic_inferior = float(ic.low)
+                ic_superior = float(ic.high)
 
         if not np.isfinite(coeficiente):
             raise ValueError(
@@ -446,6 +489,8 @@ class AnaliseService:
             "metodo": metodo,
             "n": n,
             "coeficiente": coeficiente,
+            "ic_inferior": ic_inferior,
+            "ic_superior": ic_superior,
             "valor_p": (
                 valor_p if np.isfinite(valor_p) else None
             ),

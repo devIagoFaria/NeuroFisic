@@ -333,6 +333,26 @@ Correlações | NeuroPsico
 
                 </div>
 
+                <div class="correlation-result-item">
+
+                    <span>Intervalo de confiança (95%)</span>
+
+                    <strong>
+                        {% if resultado.ic_inferior is not none
+                        and resultado.ic_superior is not none %}
+
+                            [{{ "%.3f"|format(resultado.ic_inferior) }};
+                            {{ "%.3f"|format(resultado.ic_superior) }}]
+
+                        {% else %}
+
+                            Indisponível
+
+                        {% endif %}
+                    </strong>
+
+                </div>
+
             </div>
 
 

@@ -162,8 +162,23 @@ def formulario(avaliacao_id):
         fluencia.tipo = tipo
         fluencia.categoria = categoria
 
+        mapeamento = {
+            "total_palavras": "total_palavras",
+            "palavras_validas": "respostas_validas",
+            "repeticoes": "repeticoes",
+            "intrusoes": "intrusoes",
+            "intervalo_1": "palavras_0_15",
+            "intervalo_2": "palavras_16_30",
+            "intervalo_3": "palavras_31_45",
+            "intervalo_4": "palavras_46_60"
+        }
+
         for campo, valor in dados.items():
-            setattr(fluencia, campo, valor)
+            setattr(
+                fluencia,
+                mapeamento[campo],
+                valor
+            )
 
         fluencia.observacao = request.form.get(
             "observacao", ""
