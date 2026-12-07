@@ -15,7 +15,7 @@ class AgrupamentoService:
     METRICAS_PERMITIDAS = {
         coluna: nome
         for grupo, metricas in AnaliseService.METRICAS.items()
-        if grupo in ("RAVLT", "TMT")
+        if grupo in ("RAVLT", "TMT", "Características do Paciente","Contexto da Avaliação")
         for coluna, nome in metricas.items()
     }
 

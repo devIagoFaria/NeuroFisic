@@ -26,7 +26,7 @@ def create_app():
     login_manager.login_message = "Faça login para acessar esta página."
 
     from app import models
-    from app.models.profissional import Profissional
+    from app.models import Profissional
 
     @login_manager.user_loader
     def load_user(user_id):

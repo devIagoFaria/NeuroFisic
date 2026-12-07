@@ -37,6 +37,13 @@ class AnaliseService:
             "fluencia_intervalo_2": "16–30 segundos",
             "fluencia_intervalo_3": "31–45 segundos",
             "fluencia_intervalo_4": "46–60 segundos"
+        },
+        "Características do Paciente": {
+            "idade": "Idade na avaliação (anos)",
+            "anos_estudo": "Anos de estudo"
+        },
+        "Contexto da Avaliação": {
+            "horas_sono": "Horas de sono na noite anterior"
         }
     }
 
@@ -68,6 +75,29 @@ class AnaliseService:
             ravlt = avaliacao.ravlt
             tmt = avaliacao.tmt
             fluencia = avaliacao.fluencia_verbal
+            
+            paciente = avaliacao.paciente
+
+            idade = None
+
+            if (
+                paciente
+                and paciente.data_nascimento
+                and avaliacao.data
+            ):
+                nascimento = paciente.data_nascimento
+                data = avaliacao.data
+
+                idade = data.year - nascimento.year
+
+                if (data.month, data.day) < (
+                    nascimento.month,
+                    nascimento.day
+                ):
+                    idade -= 1
+
+                if idade < 0:
+                    idade = None
 
             registro = {
 
@@ -77,6 +107,7 @@ class AnaliseService:
                 "data_avaliacao": avaliacao.data,
 
                 # Dados complementares
+                "idade": idade,
                 "anos_estudo": (
                     avaliacao.paciente.anos_estudo
                     if avaliacao.paciente else None
@@ -167,6 +198,7 @@ class AnaliseService:
             "data_avaliacao",
 
             # Dados complementares
+            "idade",
             "anos_estudo",
             "horas_sono",
 
